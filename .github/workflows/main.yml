@@ -36,9 +36,12 @@ jobs:
                   }
                 }
               }
-              project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                kotlinOptions {
-                  jvmTarget = "17"
+              project.tasks.configureEach { task ->
+                if (task.hasProperty('kotlinOptions')) {
+                  task.kotlinOptions.jvmTarget = "17"
+                }
+                if (task.hasProperty('compilerOptions') && task.compilerOptions.hasProperty('jvmTarget')) {
+                  task.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
                 }
               }
             }
