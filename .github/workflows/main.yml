@@ -15,8 +15,8 @@ jobs:
 
       - name: Unzip Project Files
         run: |
-          unzip -q *.zip
-          chmod +x gradlew || true
+          unzip -q "*" || true
+          ls -la
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -25,10 +25,29 @@ jobs:
           java-version: '17'
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: |
+          BUILD_FILE=$(find . -name "build.gradle*" | grep -v "settings.gradle" | head -n 1)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "No Android project found! Files inside repo:"
+            find . -maxdepth 3
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
+          if [[ "$PROJECT_DIR" == */app ]]; then
+            PROJECT_DIR=$(dirname "$PROJECT_DIR")
+          fi
+          echo "Building project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Pixel-Play-APK
           path: "**/build/outputs/apk/debug/*.apk"
+
