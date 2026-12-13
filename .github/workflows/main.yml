@@ -16,7 +16,6 @@ jobs:
       - name: Unzip Project Files
         run: |
           unzip -q "*" || true
-          ls -la
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,23 +25,37 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          cat << 'EOF' > /tmp/fix_jvm.gradle
+          allprojects {
+            afterEvaluate { project ->
+              if (project.hasProperty('android')) {
+                project.android {
+                  compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_17
+                    targetCompatibility JavaVersion.VERSION_17
+                  }
+                }
+              }
+              project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions {
+                  jvmTarget = "17"
+                }
+              }
+            }
+          }
+          EOF
+
           BUILD_FILE=$(find . -name "build.gradle*" | grep -v "settings.gradle" | head -n 1)
-          if [ -z "$BUILD_FILE" ]; then
-            echo "No Android project found! Files inside repo:"
-            find . -maxdepth 3
-            exit 1
-          fi
           PROJECT_DIR=$(dirname "$BUILD_FILE")
           if [[ "$PROJECT_DIR" == */app ]]; then
             PROJECT_DIR=$(dirname "$PROJECT_DIR")
           fi
-          echo "Building project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --init-script /tmp/fix_jvm.gradle
           else
-            gradle assembleDebug
+            gradle assembleDebug --init-script /tmp/fix_jvm.gradle
           fi
 
       - name: Upload APK
