@@ -37,11 +37,10 @@ jobs:
                 }
               }
               project.tasks.configureEach { task ->
-                if (task.hasProperty('kotlinOptions')) {
-                  task.kotlinOptions.jvmTarget = "17"
-                }
-                if (task.hasProperty('compilerOptions') && task.compilerOptions.hasProperty('jvmTarget')) {
-                  task.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                if (task.class.name.contains('KotlinCompile')) {
+                  try {
+                    task.kotlinOptions.jvmTarget = "17"
+                  } catch (Exception ignored) {}
                 }
               }
             }
@@ -54,11 +53,13 @@ jobs:
             PROJECT_DIR=$(dirname "$PROJECT_DIR")
           fi
           cd "$PROJECT_DIR"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug --init-script /tmp/fix_jvm.gradle --stacktrace
+            ./gradlew assembleDebug --init-script /tmp/fix_jvm.gradle
           else
-            gradle assembleDebug --init-script /tmp/fix_jvm.gradle --stacktrace
+            gradle assembleDebug --init-script /tmp/fix_jvm.gradle
           fi
 
       - name: Upload APK
@@ -66,3 +67,4 @@ jobs:
         with:
           name: Pixel-Play-APK
           path: "**/build/outputs/apk/debug/*.apk"
+
