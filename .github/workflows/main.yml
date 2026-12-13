@@ -56,9 +56,9 @@ jobs:
           cd "$PROJECT_DIR"
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug --init-script /tmp/fix_jvm.gradle
+            ./gradlew assembleDebug --init-script /tmp/fix_jvm.gradle --stacktrace
           else
-            gradle assembleDebug --init-script /tmp/fix_jvm.gradle
+            gradle assembleDebug --init-script /tmp/fix_jvm.gradle --stacktrace
           fi
 
       - name: Upload APK
@@ -66,4 +66,3 @@ jobs:
         with:
           name: Pixel-Play-APK
           path: "**/build/outputs/apk/debug/*.apk"
-
