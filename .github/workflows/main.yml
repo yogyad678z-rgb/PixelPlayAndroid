@@ -53,6 +53,7 @@ jobs:
             PROJECT_DIR=$(dirname "$PROJECT_DIR")
           fi
           cd "$PROJECT_DIR"
+          sed -i 's/2\.0\.21/2.0.20/g' build.gradle* settings.gradle* app/build.gradle* 2>/dev/null || true
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
           if [ -f "./gradlew" ]; then
@@ -67,4 +68,3 @@ jobs:
         with:
           name: Pixel-Play-APK
           path: "**/build/outputs/apk/debug/*.apk"
-
